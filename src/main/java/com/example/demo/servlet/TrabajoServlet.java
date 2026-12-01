@@ -6,6 +6,7 @@ import com.example.demo.model.Curso;
 import com.example.demo.model.Semana;
 import com.example.demo.model.Trabajo;
 import com.example.demo.model.Usuario;
+import com.example.demo.util.FileUploadUtil;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -190,13 +191,10 @@ public class TrabajoServlet extends HttpServlet {
                     String clean = new File(submitted).getName().replaceAll("[^a-zA-Z0-9._-]", "_");
                     String nombre = System.currentTimeMillis() + "_" + clean;
 
-                    String uploadPath = getServletContext().getRealPath("/uploads");
-                    if (uploadPath == null) {
-                        uploadPath = System.getProperty("user.dir") + File.separator + "uploads";
-                    }
-                    File dir = new File(uploadPath);
-                    if (!dir.exists()) dir.mkdirs();
-                    filePart.write(uploadPath + File.separator + nombre);
+                    File dir = FileUploadUtil.getPrimaryUploadDirectory(getServletContext());
+                    File destFile = new File(dir, nombre);
+                    filePart.write(destFile.getAbsolutePath());
+                    FileUploadUtil.mirrorToLocalWebappUploads(destFile, nombre);
                     return nombre;
                 }
             }

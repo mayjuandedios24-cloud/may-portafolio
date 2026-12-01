@@ -128,13 +128,25 @@
             transition: var(--transition);
         }
         .btn-download {
-            background: rgba(255, 42, 133, 0.15);
-            color: var(--pink-light);
-            border: 1px solid var(--border-pink);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-sub);
+            border: 1px solid rgba(255, 42, 133, 0.3);
         }
         .btn-download:hover {
+            background: rgba(255, 42, 133, 0.22);
+            border-color: var(--pink-neon);
+            color: #fff;
+        }
+        .btn-view {
+            background: rgba(255, 42, 133, 0.18);
+            color: #fff;
+            border: 1px solid var(--pink-neon);
+            box-shadow: 0 0 12px rgba(255, 42, 133, 0.2);
+        }
+        .btn-view:hover {
             background: var(--pink-neon);
             color: #fff;
+            box-shadow: 0 0 18px rgba(255, 42, 133, 0.55);
         }
         .btn-live-demo {
             background: rgba(14, 165, 233, 0.15);
@@ -144,6 +156,136 @@
         .btn-live-demo:hover {
             background: #0ea5e9;
             color: #fff;
+        }
+
+        /* VISTA PREVIA DE ARCHIVO INLINE */
+        .evidence-preview-box {
+            position: relative;
+            margin-bottom: 14px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(9, 7, 19, 0.85);
+            border: 1px solid rgba(255, 42, 133, 0.28);
+        }
+        .preview-media-link {
+            display: block;
+            position: relative;
+            text-decoration: none;
+        }
+        .evidence-preview-img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            display: block;
+            background: #0b0918;
+            transition: transform 0.3s ease;
+        }
+        .preview-media-link:hover .evidence-preview-img {
+            transform: scale(1.02);
+        }
+        .preview-overlay-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(9, 7, 19, 0.82);
+            color: #fff;
+            border: 1px solid var(--border-pink);
+            border-radius: var(--radius-pill);
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            backdrop-filter: blur(6px);
+        }
+        .preview-expand-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 2;
+            background: rgba(9, 7, 19, 0.82);
+            color: var(--pink-light);
+            border: 1px solid var(--border-pink);
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(6px);
+        }
+        .preview-expand-btn:hover {
+            background: var(--pink-neon);
+            color: #fff;
+        }
+        .evidence-preview-frame {
+            width: 100%;
+            height: 220px;
+            border: none;
+            display: block;
+            background: #121024;
+        }
+        .evidence-preview-video {
+            width: 100%;
+            max-height: 220px;
+            display: block;
+            background: #000;
+        }
+        .preview-file-caption {
+            padding: 7px 12px;
+            font-size: 0.74rem;
+            color: var(--text-sub);
+            border-top: 1px solid rgba(255, 42, 133, 0.16);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .preview-file-caption span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .modal-preview-box {
+            max-width: 900px;
+            width: 95%;
+            padding: 24px;
+        }
+        .modal-preview-body {
+            margin-top: 14px;
+            background: #070612;
+            border: 1px solid var(--border-pink);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 280px;
+            max-height: 70vh;
+        }
+        .modal-preview-body img {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            display: block;
+        }
+        .modal-preview-body iframe,
+        .modal-preview-body video {
+            width: 100%;
+            height: 68vh;
+            border: none;
+            background: #121024;
+        }
+        .modal-preview-actions {
+            margin-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         /* MODAL POP-UP EXPLÍCITO */
@@ -305,6 +447,55 @@
                                     <i class="fa-solid fa-comment-dots"></i> <strong>Docente:</strong> <c:out value="${trabajo.observacionDocente}"/>
                                 </div>
                             </c:if>
+
+                            <c:if test="${not empty trabajo.archivoNombre}">
+                                <c:url var="viewUrl" value="/ver-archivo">
+                                    <c:param name="nombre" value="${trabajo.archivoNombre}"/>
+                                </c:url>
+                                <c:url var="downloadUrl" value="/download-archivo">
+                                    <c:param name="nombre" value="${trabajo.archivoNombre}"/>
+                                    <c:param name="download" value="true"/>
+                                </c:url>
+
+                                <c:if test="${trabajo.esVisualizable}">
+                                    <div class="evidence-preview-box">
+                                        <button type="button"
+                                                class="preview-expand-btn"
+                                                title="Ampliar vista previa"
+                                                data-url="${viewUrl}"
+                                                data-download="${downloadUrl}"
+                                                data-nombre="<c:out value='${trabajo.archivoNombre}'/>"
+                                                data-titulo="<c:out value='${trabajo.titulo}'/>"
+                                                data-tipo="${trabajo.esImagen ? 'imagen' : (trabajo.esVideo ? 'video' : 'frame')}"
+                                                onclick="abrirPreviewArchivo(this)">
+                                            <i class="fa-solid fa-expand"></i>
+                                        </button>
+
+                                        <c:choose>
+                                            <c:when test="${trabajo.esImagen}">
+                                                <a href="${viewUrl}" target="_blank" rel="noopener noreferrer" class="preview-media-link" title="Abrir imagen en pestaña nueva">
+                                                    <img src="${viewUrl}" alt="<c:out value='${trabajo.titulo}'/>" class="evidence-preview-img" loading="lazy">
+                                                    <span class="preview-overlay-badge"><i class="fa-solid fa-up-right-from-square"></i> Ver completa</span>
+                                                </a>
+                                            </c:when>
+                                            <c:when test="${trabajo.esVideo}">
+                                                <video src="${viewUrl}" controls preload="metadata" class="evidence-preview-video"></video>
+                                            </c:when>
+                                            <c:when test="${trabajo.esPdf}">
+                                                <iframe src="${viewUrl}#view=FitH" title="<c:out value='${trabajo.archivoNombre}'/>" class="evidence-preview-frame" loading="lazy"></iframe>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <iframe src="${viewUrl}" title="<c:out value='${trabajo.archivoNombre}'/>" class="evidence-preview-frame" loading="lazy"></iframe>
+                                            </c:otherwise>
+                                        </c:choose>
+
+                                        <div class="preview-file-caption" title="<c:out value='${trabajo.archivoNombre}'/>">
+                                            <i class="fa-regular fa-file-lines" style="color: var(--pink-light);"></i>
+                                            <span><c:out value="${trabajo.archivoNombre}"/></span>
+                                        </div>
+                                    </div>
+                                </c:if>
+                            </c:if>
                         </div>
 
                         <div>
@@ -319,9 +510,21 @@
 
                             <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; align-items: center;">
                                 <c:if test="${not empty trabajo.archivoNombre}">
-                                    <a href="${pageContext.request.contextPath}/download-archivo?nombre=${trabajo.archivoNombre}" class="btn-action-sm btn-download" title="Descargar archivo físico">
-                                        <i class="fa-solid fa-file-arrow-down"></i> Descargar (${trabajo.archivoNombre})
-                                    </a>
+                                    <c:choose>
+                                        <c:when test="${trabajo.esVisualizable}">
+                                            <a href="${viewUrl}" target="_blank" rel="noopener noreferrer" class="btn-action-sm btn-view" title="Ver archivo directamente en el navegador">
+                                                <i class="fa-solid fa-eye"></i> Ver Archivo
+                                            </a>
+                                            <a href="${downloadUrl}" download="<c:out value='${trabajo.archivoNombre}'/>" class="btn-action-sm btn-download" title="Descargar archivo">
+                                                <i class="fa-solid fa-file-arrow-down"></i> Descargar
+                                            </a>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <a href="${downloadUrl}" download="<c:out value='${trabajo.archivoNombre}'/>" class="btn-action-sm btn-download" title="Descargar archivo físico">
+                                                <i class="fa-solid fa-file-arrow-down"></i> Descargar (<c:out value="${trabajo.archivoNombre}"/>)
+                                            </a>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </c:if>
 
                                 <c:if test="${not empty trabajo.urlProyecto}">
@@ -384,7 +587,7 @@
             </div>
 
             <div class="form-group">
-                <label><i class="fa-solid fa-file-zipper"></i> Archivo Adjunto (ZIP, RAR, PDF, APK, etc.):</label>
+                <label><i class="fa-solid fa-file-zipper"></i> Archivo Adjunto (JPG, PNG, WEBP, PDF, ZIP, RAR, APK, etc.):</label>
                 <input type="file" name="archivoFile" class="form-control" style="padding: 6px;">
             </div>
 
@@ -401,6 +604,26 @@
 </div>
 </c:if>
 
+<!-- MODAL VISTA PREVIA DE ARCHIVO -->
+<div id="modalPreviewArchivo" class="modal-overlay">
+    <div class="modal-content-cyber modal-preview-box">
+        <button type="button" class="close-btn-cyber" onclick="cerrarPreviewArchivo()">&times;</button>
+        <div class="login-header-cyber" style="text-align: left; padding-right: 32px;">
+            <h2 id="previewModalTitulo" style="font-size: 1.15rem; margin-bottom: 2px;">Vista Previa</h2>
+            <p id="previewModalNombre" style="font-size: 0.78rem; color: var(--text-muted); word-break: break-all;"></p>
+        </div>
+        <div id="previewModalBody" class="modal-preview-body"></div>
+        <div class="modal-preview-actions">
+            <a id="previewModalNewTab" href="#" target="_blank" rel="noopener noreferrer" class="btn-action-sm btn-view">
+                <i class="fa-solid fa-up-right-from-square"></i> Abrir en pestaña
+            </a>
+            <a id="previewModalDownload" href="#" download class="btn-action-sm btn-download">
+                <i class="fa-solid fa-file-arrow-down"></i> Descargar
+            </a>
+        </div>
+    </div>
+</div>
+
 <script>
     function abrirModal() {
         var modal = document.getElementById('modalSemanal');
@@ -414,6 +637,54 @@
             modal.style.display = 'none';
         }
     }
+    function abrirPreviewArchivo(btn) {
+        var url = btn.dataset.url;
+        var downloadUrl = btn.dataset.download;
+        var nombre = btn.dataset.nombre || '';
+        var titulo = btn.dataset.titulo || 'Vista Previa';
+        var tipo = btn.dataset.tipo || 'frame';
+
+        var modal = document.getElementById('modalPreviewArchivo');
+        var body = document.getElementById('previewModalBody');
+        var tituloEl = document.getElementById('previewModalTitulo');
+        var nombreEl = document.getElementById('previewModalNombre');
+        var newTabEl = document.getElementById('previewModalNewTab');
+        var downloadEl = document.getElementById('previewModalDownload');
+
+        if (!modal || !body) return;
+
+        tituloEl.textContent = titulo;
+        nombreEl.textContent = nombre;
+        newTabEl.href = url;
+        downloadEl.href = downloadUrl;
+        downloadEl.setAttribute('download', nombre);
+
+        body.innerHTML = '';
+        if (tipo === 'imagen') {
+            var img = document.createElement('img');
+            img.src = url;
+            img.alt = titulo;
+            body.appendChild(img);
+        } else if (tipo === 'video') {
+            var video = document.createElement('video');
+            video.src = url;
+            video.controls = true;
+            body.appendChild(video);
+        } else {
+            var frame = document.createElement('iframe');
+            frame.src = url;
+            frame.title = nombre;
+            body.appendChild(frame);
+        }
+
+        modal.style.display = 'flex';
+    }
+    function cerrarPreviewArchivo() {
+        var modal = document.getElementById('modalPreviewArchivo');
+        var body = document.getElementById('previewModalBody');
+        if (modal) modal.style.display = 'none';
+        if (body) body.innerHTML = '';
+    }
     document.addEventListener('DOMContentLoaded', function() {
         var modal = document.getElementById('modalSemanal');
         if (modal) {
@@ -421,8 +692,17 @@
                 if (e.target === this) cerrarModal();
             });
         }
+        var previewModal = document.getElementById('modalPreviewArchivo');
+        if (previewModal) {
+            previewModal.addEventListener('click', function(e) {
+                if (e.target === this) cerrarPreviewArchivo();
+            });
+        }
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') cerrarModal();
+            if (e.key === 'Escape') {
+                cerrarModal();
+                cerrarPreviewArchivo();
+            }
         });
     });
 </script>

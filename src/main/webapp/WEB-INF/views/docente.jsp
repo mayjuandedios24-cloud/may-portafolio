@@ -504,8 +504,23 @@
                                         </a>
                                     </c:if>
                                     <c:if test="${not empty t.archivoNombre}">
-                                        <a href="${pageContext.request.contextPath}/download?file=${t.archivoNombre}"
-                                           style="color:#c084fc; font-size:.75rem; margin-left:4px;">
+                                        <c:url var="viewUrlDoc" value="/ver-archivo">
+                                            <c:param name="nombre" value="${t.archivoNombre}"/>
+                                        </c:url>
+                                        <c:url var="downloadUrlDoc" value="/download-archivo">
+                                            <c:param name="nombre" value="${t.archivoNombre}"/>
+                                            <c:param name="download" value="true"/>
+                                        </c:url>
+                                        <c:if test="${t.esVisualizable}">
+                                            <a href="${viewUrlDoc}" target="_blank" rel="noopener noreferrer"
+                                               title="Ver archivo en navegador"
+                                               style="color:var(--accent-cyan); font-size:.78rem; margin-left:6px;">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                        </c:if>
+                                        <a href="${downloadUrlDoc}" download="<c:out value='${t.archivoNombre}'/>"
+                                           title="Descargar archivo"
+                                           style="color:#c084fc; font-size:.75rem; margin-left:5px;">
                                             <i class="fa fa-download"></i>
                                         </a>
                                     </c:if>

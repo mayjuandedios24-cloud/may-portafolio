@@ -118,4 +118,45 @@ public class Trabajo implements Serializable {
     }
     public boolean isTieneUrl() { return tieneUrl(); }
     public boolean getTieneUrl() { return tieneUrl(); }
+
+    /** Retorna la extensión del archivo en minúsculas (sin punto), o cadena vacía. */
+    public String getArchivoExtension() {
+        if (archivoNombre == null) return "";
+        String clean = archivoNombre.trim().toLowerCase();
+        int idx = clean.lastIndexOf('.');
+        return (idx >= 0 && idx < clean.length() - 1) ? clean.substring(idx + 1) : "";
+    }
+
+    /** Retorna true si el archivo adjunto es una imagen renderizable en navegador. */
+    public boolean isEsImagen() {
+        String ext = getArchivoExtension();
+        return "jpg".equals(ext) || "jpeg".equals(ext) || "png".equals(ext)
+                || "webp".equals(ext) || "gif".equals(ext) || "svg".equals(ext)
+                || "bmp".equals(ext) || "avif".equals(ext);
+    }
+
+    /** Retorna true si el archivo adjunto es un PDF. */
+    public boolean isEsPdf() {
+        return "pdf".equals(getArchivoExtension());
+    }
+
+    /** Retorna true si el archivo adjunto es texto/código legible en navegador. */
+    public boolean isEsTextoVisualizable() {
+        String ext = getArchivoExtension();
+        return "txt".equals(ext) || "md".equals(ext) || "csv".equals(ext)
+                || "json".equals(ext) || "xml".equals(ext) || "html".equals(ext)
+                || "htm".equals(ext) || "css".equals(ext) || "js".equals(ext)
+                || "sql".equals(ext) || "java".equals(ext) || "log".equals(ext);
+    }
+
+    /** Retorna true si el archivo adjunto es un video soportado por Chrome. */
+    public boolean isEsVideo() {
+        String ext = getArchivoExtension();
+        return "mp4".equals(ext) || "webm".equals(ext);
+    }
+
+    /** Retorna true si el archivo puede visualizarse directamente en el navegador. */
+    public boolean isEsVisualizable() {
+        return isEsImagen() || isEsPdf() || isEsTextoVisualizable() || isEsVideo();
+    }
 }

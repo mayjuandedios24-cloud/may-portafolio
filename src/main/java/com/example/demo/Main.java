@@ -25,6 +25,12 @@ public class Main {
             webappDir = new File("webapp").getAbsolutePath();
         }
 
+        // Asegurar que la carpeta de uploads exista dentro del webapp (local y Docker/Render)
+        File uploadsInWebapp = new File(webappDir, "uploads");
+        if (!uploadsInWebapp.exists()) {
+            uploadsInWebapp.mkdirs();
+        }
+
         StandardContext ctx = (StandardContext) tomcat.addWebapp("", webappDir);
 
         File classesDir = new File("classes");
@@ -32,13 +38,36 @@ public class Main {
             classesDir = new File("target/classes");
         }
 
+        WebResourceRoot resources = new StandardRoot(ctx);
+        boolean hasPreResources = false;
+
         if (classesDir.exists()) {
-            WebResourceRoot resources = new StandardRoot(ctx);
             resources.addPreResources(new DirResourceSet(
                     resources,
                     "/WEB-INF/classes",
                     classesDir.getAbsolutePath(),
                     "/"));
+            hasPreResources = true;
+        }
+
+        // Soporte opcional para volumen externo en Docker/Render (UPLOAD_DIR)
+        String envUploadDir = System.getenv("UPLOAD_DIR");
+        if (envUploadDir != null && !envUploadDir.trim().isEmpty()) {
+            File extUploadDir = new File(envUploadDir.trim());
+            if (!extUploadDir.exists()) {
+                extUploadDir.mkdirs();
+            }
+            if (extUploadDir.isDirectory()) {
+                resources.addPreResources(new DirResourceSet(
+                        resources,
+                        "/uploads",
+                        extUploadDir.getAbsolutePath(),
+                        "/"));
+                hasPreResources = true;
+            }
+        }
+
+        if (hasPreResources) {
             ctx.setResources(resources);
         }
 
